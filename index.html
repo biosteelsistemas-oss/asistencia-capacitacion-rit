@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Asistencia Capacitación RIT</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra superior con menú ☰ → drawer con Registro / Asistencia; una vista visible a la vez. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#18212b; --muted:#5a6775; --line:#cfd6de;
+  --accent:#1d5c8f; --accent-ink:#ffffff; --ok:#1f7a4d; --bad:#b3261e; --soft:#e3ebf3;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1b222a; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2f3a45;
+  --accent:#6aa9dc; --accent-ink:#0d1620; --ok:#5cc28c; --bad:#ef7d74; --soft:#22303d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1b222a; --ink:#e6ebf0; --muted:#9aa7b4; --line:#2f3a45;
+  --accent:#6aa9dc; --accent-ink:#0d1620; --ok:#5cc28c; --bad:#ef7d74; --soft:#22303d; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+[hidden]{display:none!important}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .t{font:700 16px var(--display);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.burger{width:42px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer}
+.burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;position:relative;content:""}
+.burger span::before{position:absolute;top:-6px}.burger span::after{position:absolute;top:6px}
+.scrim{position:fixed;inset:0;background:rgba(10,16,22,.45);z-index:30}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(290px,85vw);background:var(--surface);z-index:40;border-right:1px solid var(--line);padding:max(18px,env(safe-area-inset-top,0px)) 14px 18px;display:flex;flex-direction:column;gap:6px;transform:translateX(-100%);transition:transform .2s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer .brand{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 10px 12px}
+.drawer a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
+.drawer a:hover{background:var(--soft)}
+.drawer a[aria-current="page"]{background:var(--soft);color:var(--accent)}
+.drawer svg{width:20px;height:20px;flex:none}
+main{padding:24px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:20px}
+.wrap.wide{max-width:1040px}
+header{display:grid;gap:6px}
+.code{font:500 12px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+h1{font:800 clamp(24px,5vw,32px)/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:700 18px/1.3 var(--display);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.topics{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.topics li{display:flex;gap:10px;align-items:baseline;padding:10px 12px;background:var(--soft);border-radius:6px}
+.topics .n{font:500 12px var(--mono);color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.full{grid-column:1/-1}
+input,select{font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.sig-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sigbox{position:relative;border:1px dashed var(--muted);border-radius:6px;background:#fff;touch-action:none}
+.sigbox canvas{display:block;width:100%;height:180px;cursor:crosshair}
+.sigbox .line{position:absolute;left:24px;right:24px;bottom:40px;border-top:1px solid #9aa3ad;pointer-events:none}
+.sigbox .hint{position:absolute;left:24px;bottom:16px;font:12px var(--mono);color:#7b8590;pointer-events:none}
+button{font:600 15px var(--body);border-radius:6px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.link{border:none;background:none;color:var(--accent);padding:4px 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-size:14px;min-height:1.2em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+.done{text-align:center;display:grid;gap:10px;justify-items:center;padding-block:28px}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--ok);color:var(--surface);display:grid;place-items:center;font:700 28px var(--display)}
+.pill{font:500 12px var(--mono);background:var(--soft);color:var(--accent);padding:3px 8px;border-radius:99px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--soft)}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px;white-space:nowrap}
+td img{height:36px;background:#fff;border-radius:3px;display:block}
+.empty{padding:18px;color:var(--muted);font-size:14px}
+.small{font-size:13px;color:var(--muted)}
+.pinform{max-width:420px}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;text-decoration:none;font:600 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.back:hover{background:var(--soft)}
+.back svg{width:18px;height:18px}
+.banner{padding:12px 14px;border-radius:6px;background:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="burger" id="menuBtn" aria-label="Abrir menú" aria-controls="drawer" aria-expanded="false"><span></span></button>
+  <div class="t" id="topTitle">Registro de asistencia</div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Menú principal">
+  <div class="brand">Biosteel · Gestión Humana</div>
+  <a href="#registro" data-view="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Registro</a>
+  <a href="#asistencia" data-view="asistencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Asistencia</a>
+</nav>
+
+<main>
+<!-- ===== Vista: Registro ===== -->
+<section class="wrap" id="v-registro">
+  <header>
+    <div class="code">Biosteel de Colombia · Gestión Humana · SG-SST</div>
+    <h1>Registro de asistencia a capacitación</h1>
+    <div class="meta">
+      <span>Fecha: <b id="mFecha">—</b></span>
+      <span>Lugar: <b id="mLugar">—</b></span>
+      <span>Facilitador: <b id="mFac">—</b></span>
+      <span>Intensidad: <b id="mHoras">—</b></span>
+    </div>
+  </header>
+
+  <div class="banner" id="cfgBanner" hidden>La base de datos aún no está configurada. Gestión Humana debe agregar las variables de Supabase en Vercel.</div>
+
+  <ol class="topics">
+    <li><span class="n">T1</span><span>Reglamento Interno de Trabajo (RIT)</span></li>
+    <li><span class="n">T2</span><span>Uso del celular en el lugar de trabajo</span></li>
+  </ol>
+
+  <form class="card" id="form" novalidate>
+    <h2>Datos del trabajador</h2>
+    <div class="grid">
+      <label class="full">Nombre completo<input id="nombre" autocomplete="name" required></label>
+      <label>Cédula de ciudadanía<input id="cedula" inputmode="numeric" required></label>
+      <label>Cargo<input id="cargo" required></label>
+      <label class="full">Área / proceso<input id="area" required></label>
+    </div>
+
+    <div style="display:grid;gap:10px">
+      <label class="check"><input type="checkbox" id="t1"><span>Recibí la capacitación sobre el <b>Reglamento Interno de Trabajo</b>.</span></label>
+      <label class="check"><input type="checkbox" id="t2"><span>Recibí la capacitación sobre el <b>uso del celular en el lugar de trabajo</b>.</span></label>
+      <label class="check"><input type="checkbox" id="decl"><span>Declaro que asistí, comprendí el contenido expuesto, resolví mis dudas y me comprometo a cumplir lo establecido en el Reglamento Interno de Trabajo y en la política de uso del celular de la empresa.</span></label>
+    </div>
+
+    <div style="display:grid;gap:6px">
+      <div class="sig-head"><h2>Firma</h2><button type="button" class="link" id="clear">Borrar firma</button></div>
+      <div class="sigbox"><canvas id="sig" tabindex="0" aria-label="Recuadro de firma: firme con el dedo o el mouse"></canvas><div class="line"></div><div class="hint">Firme con el dedo o el mouse</div></div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary" id="submit">Registrar asistencia</button>
+      <span class="msg" id="msg" role="status"></span>
+    </div>
+    <p class="small" style="margin:0">Sus datos se usan solo para el registro de capacitaciones de la empresa (Ley 1581 de 2012).</p>
+  </form>
+
+  <div class="card done" id="done" hidden>
+    <div class="tick">✓</div>
+    <h2 id="doneTxt">Asistencia registrada</h2>
+    <p class="small" style="margin:0">Gracias. Su firma quedó guardada.</p>
+    <button class="primary" id="next">Registrar otro asistente</button>
+  </div>
+</section>
+
+<!-- ===== Vista: Asistencia ===== -->
+<section class="wrap wide" id="v-asistencia" hidden>
+  <a class="back" href="#registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Atrás</a>
+  <header>
+    <div class="code">Gestión Humana · SG-SST</div>
+    <h1>Asistencia</h1>
+  </header>
+
+  <form class="card pinform" id="pinForm" novalidate>
+    <h2>Acceso de Gestión Humana</h2>
+    <label>PIN<input id="pin" type="password" autocomplete="current-password" required></label>
+    <div class="actions"><button type="submit" class="primary" id="pinBtn">Entrar</button><span class="msg" id="pinMsg" role="status"></span></div>
+  </form>
+
+  <div id="panel" hidden style="display:grid;gap:20px">
+    <div class="card">
+      <div class="sig-head">
+        <h2>Asistentes <span class="pill" id="count">0 registros</span></h2>
+        <div class="actions">
+          <label style="font-weight:400;display:flex;gap:8px;align-items:center">Fecha <select id="filtro" style="width:auto"></select></label>
+          <button type="button" id="refresh">Actualizar</button>
+        </div>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Cargo</th><th>Área</th><th>Fecha y hora</th><th>Firma</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="8" class="empty">Cargando…</td></tr></tbody>
+      </table></div>
+      <div class="actions"><button type="button" class="primary" id="xlsx">Descargar Excel</button><span class="msg" id="xMsg"></span><button type="button" class="link" id="logout" style="margin-left:auto">Salir</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Datos de la sesión</h2>
+      <p class="small" style="margin:0">Se muestran en el formulario y se guardan con cada firma.</p>
+      <div class="grid">
+        <label>Fecha<input type="date" id="cFecha"></label>
+        <label>Intensidad horaria<input id="cHoras" placeholder="1 hora"></label>
+        <label>Lugar<input id="cLugar" placeholder="Sala de capacitación, planta"></label>
+        <label>Facilitador<input id="cFac" placeholder="Nombre y cargo"></label>
+      </div>
+      <div class="actions"><button type="button" id="saveCfg">Guardar datos de la sesión</button><span class="msg" id="cfgMsg"></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const TEMAS = ["Reglamento Interno de Trabajo","Uso del celular en el lugar de trabajo"];
+const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const fmtFecha = s => { if(!s) return "—"; const [y,m,d]=s.split("-"); return `${d}/${m}/${y}`; };
+const msg=(el,t,k)=>{ el.textContent=t; el.className="msg "+(k||""); };
+const C = window.APP_CONFIG || {};
+const sb = (C.SUPABASE_URL && C.SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {auth:{persistSession:false}}) : null;
+let cfg={fecha:today(),lugar:"",facilitador:"",horas:""}, registros=[], pin=null;
+try{ pin=sessionStorage.getItem("rit_pin"); }catch{}
+if(!sb) $("cfgBanner").hidden=false;
+
+/* ---------- menú y vistas ---------- */
+const drawer=$("drawer"), scrim=$("scrim"), menuBtn=$("menuBtn");
+function menu(open){ drawer.classList.toggle("open",open); scrim.hidden=!open; menuBtn.setAttribute("aria-expanded",open); if(open) drawer.querySelector("a").focus(); }
+menuBtn.onclick=()=>menu(!drawer.classList.contains("open"));
+scrim.onclick=()=>menu(false);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&drawer.classList.contains("open")){ menu(false); menuBtn.focus(); } });
+const TITULOS={registro:"Registro de asistencia",asistencia:"Asistencia"};
+function show(){
+  const v = location.hash==="#asistencia" ? "asistencia" : "registro";
+  $("v-registro").hidden = v!=="registro"; $("v-asistencia").hidden = v!=="asistencia";
+  drawer.querySelectorAll("a").forEach(a=>a.dataset.view===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  $("topTitle").textContent=TITULOS[v]; menu(false); window.scrollTo(0,0);
+  if(v==="asistencia"){ if(pin) entrar(pin,true); else { $("pinForm").hidden=false; $("panel").hidden=true; } }
+  else requestAnimationFrame(sizeCanvas);
+}
+window.addEventListener("hashchange",show);
+
+/* ---------- firma ---------- */
+const cv=$("sig"), ctx=cv.getContext("2d"); let drawing=false, hasInk=false, last=null;
+function sizeCanvas(){ const r=cv.getBoundingClientRect(); if(!r.width) return; const dpr=window.devicePixelRatio||1;
+  const keep = hasInk ? cv.toDataURL() : null;
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=2.4; ctx.strokeStyle="#0b1a2b";
+  if(keep){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height); im.src=keep; } }
+const pos = e => { const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+cv.addEventListener("pointerdown",e=>{drawing=true;cv.setPointerCapture(e.pointerId);last=pos(e);ctx.beginPath();ctx.arc(last.x,last.y,1.1,0,7);ctx.fillStyle="#0b1a2b";ctx.fill();hasInk=true;});
+cv.addEventListener("pointermove",e=>{ if(!drawing) return; const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; });
+["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+$("clear").onclick=()=>{ ctx.clearRect(0,0,cv.width,cv.height); hasInk=false; };
+window.addEventListener("resize",sizeCanvas);
+function firmaPNG(){ // reduce para guardar liviano
+  const out=document.createElement("canvas"); out.width=480; out.height=160; const o=out.getContext("2d");
+  o.fillStyle="#fff"; o.fillRect(0,0,480,160); o.drawImage(cv,0,0,480,160); return out.toDataURL("image/png"); }
+
+/* ---------- sesión ---------- */
+function renderMeta(){ $("mFecha").textContent=fmtFecha(cfg.fecha); $("mLugar").textContent=cfg.lugar||"—";
+  $("mFac").textContent=cfg.facilitador||"—"; $("mHoras").textContent=cfg.horas||"—";
+  $("cFecha").value=cfg.fecha||""; $("cLugar").value=cfg.lugar||""; $("cFac").value=cfg.facilitador||""; $("cHoras").value=cfg.horas||""; }
+async function cargarSesion(){ if(!sb) return renderMeta();
+  const {data}=await sb.from("sesion").select("fecha,lugar,facilitador,horas").eq("id",1).maybeSingle();
+  if(data) cfg={...cfg,...data}; renderMeta(); }
+
+/* ---------- envío ---------- */
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v={ nombre:$("nombre").value.trim().replace(/\s+/g," "), cedula:$("cedula").value.replace(/[^\d]/g,""),
+            cargo:$("cargo").value.trim(), area:$("area").value.trim() };
+  if(!v.nombre||!v.cedula||!v.cargo||!v.area) return msg($("msg"),"Complete nombre, cédula, cargo y área.","err");
+  if(v.cedula.length<5||v.cedula.length>12) return msg($("msg"),"Revise el número de cédula.","err");
+  if(!$("t1").checked||!$("t2").checked) return msg($("msg"),"Marque los dos temas recibidos.","err");
+  if(!$("decl").checked) return msg($("msg"),"Acepte la declaración de asistencia.","err");
+  if(!hasInk) return msg($("msg"),"Firme en el recuadro antes de registrar.","err");
+  if(!sb) return msg($("msg"),"El registro aún no está conectado a la base de datos.","err");
+  $("submit").disabled=true; msg($("msg"),"Guardando…");
+  try{
+    const {error}=await sb.from("asistencias").insert({ ...v, temas:TEMAS, declaracion:true, firma:firmaPNG() });
+    if(error){ msg($("msg"), error.code==="23505" ? "Esta cédula ya firmó en la sesión de hoy." : "No se pudo guardar. Revise los datos e intente otra vez.","err"); return; }
+    $("doneTxt").textContent=`Asistencia registrada: ${v.nombre}`;
+    $("form").hidden=true; $("done").hidden=false; msg($("msg"),"");
+  }catch{ msg($("msg"),"No se pudo guardar. Revise la conexión e intente otra vez.","err"); }
+  finally{ $("submit").disabled=false; }
+});
+$("next").onclick=()=>{ $("form").reset(); $("clear").click(); $("done").hidden=true; $("form").hidden=false; $("nombre").focus(); };
+
+/* ---------- Asistencia (Gestión Humana) ---------- */
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hora=iso=>{ try{ return new Date(iso).toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}); }catch{ return ""; } };
+function fechas(){ return [...new Set(registros.map(r=>r.fecha))].sort().reverse(); }
+function filtrados(){ const f=$("filtro").value; return registros.filter(r=>!f||r.fecha===f).sort((a,b)=>a.creado<b.creado?-1:1); }
+let filtroInit=false;
+function renderAdmin(){
+  const sel=$("filtro"), cur=sel.value, fs=fechas();
+  sel.innerHTML=`<option value="">Todas</option>`+fs.map(f=>`<option value="${f}">${fmtFecha(f)}</option>`).join("");
+  sel.value = !filtroInit ? (fs.includes(cfg.fecha)?cfg.fecha:"") : (fs.includes(cur)?cur:"");
+  filtroInit=true;
+  const list=filtrados(); $("count").textContent=`${list.length} registro${list.length===1?"":"s"}`;
+  $("rows").innerHTML = list.length ? list.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.nombre)}</td><td class="num">${esc(r.cedula)}</td><td>${esc(r.cargo)}</td><td>${esc(r.area)}</td><td class="num">${fmtFecha(r.fecha)} ${hora(r.creado)}</td><td><img alt="Firma de ${esc(r.nombre)}" src="${esc(r.firma)}"></td><td><button type="button" class="link" data-del="${esc(r.id)}">Eliminar</button></td></tr>`).join("")
+    : `<tr><td colspan="8" class="empty">Aún no hay asistentes para esta fecha. Cuando alguien firme el formulario aparecerá aquí.</td></tr>`;
+}
+async function cargarRegistros(){
+  const {data,error}=await sb.rpc("admin_listar",{pin});
+  if(error) throw error; registros=data||[]; renderAdmin();
+}
+async function entrar(p,silencioso){
+  if(!sb){ msg($("pinMsg"),"La base de datos aún no está configurada.","err"); return; }
+  $("pinBtn").disabled=true; if(!silencioso) msg($("pinMsg"),"Verificando…");
+  try{
+    const {data:ok,error}=await sb.rpc("admin_verificar",{pin:p});
+    if(error) throw error;
+    if(!ok){ pin=null; try{sessionStorage.removeItem("rit_pin");}catch{} $("pinForm").hidden=false; $("panel").hidden=true; msg($("pinMsg"),silencioso?"":"PIN incorrecto.","err"); return; }
+    pin=p; try{sessionStorage.setItem("rit_pin",p);}catch{}
+    $("pinForm").hidden=true; $("panel").hidden=false; msg($("pinMsg"),""); $("pin").value="";
+    await cargarSesion(); await cargarRegistros();
+  }catch{ msg($("pinMsg"),"No se pudo conectar. Intente otra vez.","err"); $("pinForm").hidden=false; }
+  finally{ $("pinBtn").disabled=false; }
+}
+$("pinForm").addEventListener("submit",e=>{ e.preventDefault(); const p=$("pin").value; if(p) entrar(p,false); });
+$("logout").onclick=()=>{ pin=null; registros=[]; try{sessionStorage.removeItem("rit_pin");}catch{} $("panel").hidden=true; $("pinForm").hidden=false; };
+$("filtro").onchange=renderAdmin;
+$("refresh").onclick=async()=>{ $("refresh").disabled=true; try{ await cargarRegistros(); }catch{ msg($("xMsg"),"No se pudo actualizar.","err"); } $("refresh").disabled=false; };
+const pendingDel=new Set();
+$("rows").addEventListener("click", async e=>{
+  const b=e.target.closest("[data-del]"); if(!b) return; const id=b.dataset.del;
+  if(!pendingDel.has(id)){ pendingDel.add(id); b.textContent="¿Confirmar?"; setTimeout(()=>{pendingDel.delete(id); if(b.isConnected) b.textContent="Eliminar";},4000); return; }
+  pendingDel.delete(id); b.disabled=true;
+  const {error}=await sb.rpc("admin_eliminar",{pin,registro:id});
+  if(error){ b.disabled=false; b.textContent="Error"; return; }
+  registros=registros.filter(r=>r.id!==id); renderAdmin();
+});
+$("saveCfg").onclick=async()=>{
+  const n={p_fecha:$("cFecha").value||today(), p_lugar:$("cLugar").value.trim(), p_facilitador:$("cFac").value.trim(), p_horas:$("cHoras").value.trim()};
+  const {error}=await sb.rpc("admin_guardar_sesion",{pin,...n});
+  if(error) return msg($("cfgMsg"),"No se pudo guardar","err");
+  cfg={fecha:n.p_fecha,lugar:n.p_lugar,facilitador:n.p_facilitador,horas:n.p_horas}; renderMeta(); msg($("cfgMsg"),"Guardado","ok");
+};
+
+/* ---------- Excel ---------- */
+$("xlsx").onclick=async()=>{
+  const list=filtrados(); if(!list.length) return msg($("xMsg"),"No hay registros para exportar.","err");
+  if(!window.ExcelJS) return msg($("xMsg"),"No cargó el generador de Excel. Recargue la página.","err");
+  msg($("xMsg"),"Generando…");
+  const f=$("filtro").value, s=list[0];
+  const wb=new ExcelJS.Workbook(); wb.creator="Biosteel de Colombia";
+  const ws=wb.addWorksheet("Asistencia",{pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
+  ws.columns=[{width:5},{width:34},{width:15},{width:24},{width:22},{width:18},{width:30},{width:28}];
+  const thin={style:"thin",color:{argb:"FF8A96A3"}}, box={top:thin,left:thin,bottom:thin,right:thin};
+  const band=(r,t,sz,bold,fill)=>{ ws.mergeCells(`A${r}:H${r}`); const c=ws.getCell(`A${r}`); c.value=t; c.font={bold,size:sz,color:{argb:fill?"FFFFFFFF":"FF18212B"}}; c.alignment={vertical:"middle",horizontal:"center",wrapText:true}; if(fill) c.fill={type:"pattern",pattern:"solid",fgColor:{argb:fill}}; };
+  band(1,"BIOSTEEL DE COLOMBIA",14,true,"FF1D5C8F"); ws.getRow(1).height=24;
+  band(2,"REGISTRO DE ASISTENCIA A CAPACITACIÓN",12,true); ws.getRow(2).height=20;
+  const info=[["Temas:", "1. Reglamento Interno de Trabajo   2. Uso del celular en el lugar de trabajo"],
+    ["Fecha:", f?fmtFecha(f):"Varias fechas"],["Lugar:", f?(s.lugar||""):""],["Facilitador:", f?(s.facilitador||""):""],["Intensidad horaria:", f?(s.horas||""):""]];
+  info.forEach(([k,v],i)=>{ const r=4+i; ws.mergeCells(`A${r}:B${r}`); ws.mergeCells(`C${r}:H${r}`);
+    ws.getCell(`A${r}`).value=k; ws.getCell(`A${r}`).font={bold:true}; ws.getCell(`C${r}`).value=v; });
+  const H=10; const hdr=["N°","Nombre completo","Cédula","Cargo","Área / proceso","Fecha y hora","Temas recibidos","Firma"];
+  hdr.forEach((t,i)=>{ const c=ws.getRow(H).getCell(i+1); c.value=t; c.font={bold:true,color:{argb:"FFFFFFFF"}}; c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1D5C8F"}}; c.alignment={vertical:"middle",horizontal:"center",wrapText:true}; c.border=box; });
+  ws.getRow(H).height=22;
+  list.forEach((r,i)=>{ const row=ws.getRow(H+1+i); row.height=48;
+    const vals=[i+1,r.nombre,r.cedula,r.cargo,r.area,`${fmtFecha(r.fecha)} ${hora(r.creado)}`,(r.temas||TEMAS).join("\n"),""];
+    vals.forEach((v,j)=>{ const c=row.getCell(j+1); c.value=v; c.border=box; c.alignment={vertical:"middle",wrapText:true,horizontal:j===0?"center":"left"}; });
+    row.getCell(3).numFmt="@";
+    if(r.firma&&r.firma.startsWith("data:image/png")){ const id=wb.addImage({base64:r.firma,extension:"png"});
+      ws.addImage(id,{tl:{col:7.05,row:H+i+0.08},ext:{width:186,height:58},editAs:"oneCell"}); }
+  });
+  const end=H+list.length+3;
+  ws.mergeCells(`A${end}:H${end}`); ws.getCell(`A${end}`).value="Los asistentes declaran haber recibido la capacitación, comprendido su contenido y comprometerse a cumplir el Reglamento Interno de Trabajo y la política de uso del celular.";
+  ws.getCell(`A${end}`).alignment={wrapText:true}; ws.getRow(end).height=32; ws.getCell(`A${end}`).font={italic:true,size:10};
+  ws.getCell(`B${end+4}`).value="______________________________"; ws.getCell(`B${end+5}`).value="Firma del facilitador";
+  ws.getCell(`F${end+4}`).value="______________________________"; ws.getCell(`F${end+5}`).value="Gestión Humana / SG-SST";
+  try{
+    const buf=await wb.xlsx.writeBuffer();
+    const url=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    const a=document.createElement("a"); a.href=url; a.download=`Asistencia_RIT_celular_${f||"todas"}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    msg($("xMsg"),"Excel descargado","ok");
+  }catch{ msg($("xMsg"),"No se pudo generar el Excel.","err"); }
+};
+
+cargarSesion();
+show();
+})();
+</script>
+</body>
+</html>
